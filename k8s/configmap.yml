@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: django-config
+
+data:
+  DJANGO_DEBUG: "1"
+  DJANGO_ALLOWED_HOSTS: "*"
+
+  POSTGRES_DB: django
+  POSTGRES_USER: django
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
