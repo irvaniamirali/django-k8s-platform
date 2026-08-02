@@ -19,11 +19,29 @@ spec:
     spec:
       containers:
         - name: django
-          image: django-k8s:v2
+          image: django-k8s:v3
           imagePullPolicy: Never
 
           ports:
             - containerPort: 8000
+
+          readinessProbe:
+            httpGet:
+              path: /healthz/
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /healthz/
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
 
           envFrom:
             - configMapRef:
