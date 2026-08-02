@@ -3,6 +3,8 @@ kind: Deployment
 
 metadata:
   name: django
+  namespace: django-stack
+
 
 spec:
   replicas: 1
@@ -21,6 +23,15 @@ spec:
         - name: django
           image: django-k8s:v3
           imagePullPolicy: Never
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+
+            limits:
+              cpu: 500m
+              memory: 512Mi
 
           ports:
             - containerPort: 8000

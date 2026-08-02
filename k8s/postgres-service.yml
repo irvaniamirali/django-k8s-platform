@@ -3,6 +3,8 @@ kind: Service
 
 metadata:
   name: postgres
+  namespace: django-stack
+
 
 spec:
   selector:
