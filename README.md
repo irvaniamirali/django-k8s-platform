@@ -1,4 +1,4 @@
-# Django Kubernetes Platform
+# Django Kubernetes Stack
 
 A production-oriented Django application demonstrating how to deploy a containerized web application on Kubernetes using industry-standard practices.
 
