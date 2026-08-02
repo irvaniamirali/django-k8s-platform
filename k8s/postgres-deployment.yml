@@ -4,6 +4,11 @@ kind: Deployment
 metadata:
   name: postgres
   namespace: django-stack
+  labels:
+    app.kubernetes.io/name: postgres
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: django-k8s-stack
+    app.kubernetes.io/managed-by: kubectl
 
 
 spec:
@@ -11,12 +16,15 @@ spec:
 
   selector:
     matchLabels:
-      app: postgres
+      app.kubernetes.io/name: postgres
 
   template:
     metadata:
       labels:
-        app: postgres
+        app.kubernetes.io/name: postgres
+        app.kubernetes.io/component: database
+        app.kubernetes.io/part-of: django-k8s-stack
+        app.kubernetes.io/managed-by: kubectl
 
     spec:
       containers:

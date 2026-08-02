@@ -4,19 +4,26 @@ kind: Deployment
 metadata:
   name: django
   namespace: django-stack
-
+  labels:
+    app.kubernetes.io/name: django
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/part-of: django-k8s-stack
+    app.kubernetes.io/managed-by: kubectl
 
 spec:
   replicas: 1
 
   selector:
     matchLabels:
-      app: django
+      app.kubernetes.io/name: django
 
   template:
     metadata:
       labels:
-        app: django
+        app.kubernetes.io/name: django
+        app.kubernetes.io/component: backend
+        app.kubernetes.io/part-of: django-k8s-stack
+        app.kubernetes.io/managed-by: kubectl
 
     spec:
       containers:

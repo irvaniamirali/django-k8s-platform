@@ -8,7 +8,7 @@ metadata:
 
 spec:
   selector:
-    app: django
+    app.kubernetes.io/name: django
 
   ports:
     - port: 8000
