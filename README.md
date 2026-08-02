@@ -83,14 +83,14 @@ The project is designed as a learning and portfolio project for DevOps and Platf
 ### Clone the repository
 
 ```bash
-git clone https://github.com/irvaniamirali/django-k8s-platform.git
-cd django-k8s-platform
+git clone https://github.com/irvaniamirali/django-k8s-stack.git
+cd django-k8s-stack
 ```
 
 ### Build the Docker image
 
 ```bash
-docker build -t django-k8s:v1 -f docker/Dockerfile .
+docker build -t django-k8s:v2 -f docker/Dockerfile .
 ```
 
 ### Create a Kind cluster
@@ -102,7 +102,7 @@ kind create cluster --name django-k8s
 ### Load the image into Kind
 
 ```bash
-kind load docker-image django-k8s:v1 --name django-k8s
+kind load docker-image django-k8s:v2 --name django-k8s
 ```
 
 ### Deploy the application
