@@ -3,18 +3,28 @@ kind: Deployment
 
 metadata:
   name: postgres
+  namespace: django-stack
+  labels:
+    app.kubernetes.io/name: postgres
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: django-k8s-stack
+    app.kubernetes.io/managed-by: kubectl
+
 
 spec:
   replicas: 1
 
   selector:
     matchLabels:
-      app: postgres
+      app.kubernetes.io/name: postgres
 
   template:
     metadata:
       labels:
-        app: postgres
+        app.kubernetes.io/name: postgres
+        app.kubernetes.io/component: database
+        app.kubernetes.io/part-of: django-k8s-stack
+        app.kubernetes.io/managed-by: kubectl
 
     spec:
       containers:
@@ -44,10 +54,10 @@ spec:
                   key: POSTGRES_PASSWORD
 
           volumeMounts:
-            - mountPath: /var/lib/postgresql/data
-              name: postgres-storage
+            - name: postgres-storage
+              mountPath: /var/lib/postgresql/data
 
-volumes:
-  - name: postgres-storage
-    persistentVolumeClaim:
-      claimName: postgres-pvc
+      volumes:
+        - name: postgres-storage
+          persistentVolumeClaim:
+            claimName: postgres-pvc

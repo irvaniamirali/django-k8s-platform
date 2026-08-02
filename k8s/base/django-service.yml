@@ -3,10 +3,12 @@ kind: Service
 
 metadata:
   name: django
+  namespace: django-stack
+
 
 spec:
   selector:
-    app: django
+    app.kubernetes.io/name: django
 
   ports:
     - port: 8000

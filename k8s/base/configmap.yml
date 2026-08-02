@@ -3,6 +3,8 @@ kind: ConfigMap
 
 metadata:
   name: django-config
+  namespace: django-stack
+
 
 data:
   DJANGO_DEBUG: "1"

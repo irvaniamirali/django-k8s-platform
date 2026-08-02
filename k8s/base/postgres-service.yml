@@ -3,10 +3,12 @@ kind: Service
 
 metadata:
   name: postgres
+  namespace: django-stack
+
 
 spec:
   selector:
-    app: postgres
+    app.kubernetes.io/name: postgres
 
   ports:
     - port: 5432

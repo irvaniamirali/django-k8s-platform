@@ -218,3 +218,5 @@ __marimo__/
 .streamlit/secrets.toml
 
 staticfiles/
+.DS_Store
+k8s/base/secret.yml

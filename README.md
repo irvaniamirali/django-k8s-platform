@@ -2,7 +2,7 @@
 
 A production-oriented Django application demonstrating how to deploy a containerized web application on Kubernetes using industry-standard practices.
 
-The project is designed as a learning and portfolio project for DevOps and Platform Engineering, focusing on Kubernetes fundamentals, containerization, and application deployment.
+This project is designed as a learning and portfolio project for DevOps and Platform Engineering, focusing on Kubernetes fundamentals, containerization, configuration management, and production-oriented deployment patterns.
 
 ---
 
@@ -10,12 +10,15 @@ The project is designed as a learning and portfolio project for DevOps and Platf
 
 * Django application containerized with Docker
 * Kubernetes Deployment and Service manifests
+* PostgreSQL database deployment
+* Persistent storage using PersistentVolumeClaim (PVC)
 * Configuration management using ConfigMap
 * Secret management using Kubernetes Secret
-* PostgreSQL deployment for database services
-* Persistent Volume Claim (PVC) for database persistence
-* Environment-based application configuration
-* Production-ready project structure
+* Kubernetes health checks (liveness and readiness probes)
+* Container resource management (CPU and memory requests/limits)
+* Kubernetes recommended labels
+* Kustomize-based deployment structure
+* Environment-oriented Kubernetes configuration
 
 ---
 
@@ -28,7 +31,8 @@ The project is designed as a learning and portfolio project for DevOps and Platf
 | Containerization | Docker                      |
 | Orchestration    | Kubernetes                  |
 | Database         | PostgreSQL                  |
-| Platform         | Kind (Kubernetes in Docker) |
+| Local Cluster    | Kind                        |
+| Configuration    | Kustomize                   |
 
 ---
 
@@ -39,19 +43,27 @@ The project is designed as a learning and portfolio project for DevOps and Platf
 ├── docker/
 │   └── Dockerfile
 ├── k8s/
-│   ├── configmap.yml
-│   ├── deployment.yml
-│   ├── postgres-deployment.yml
-│   ├── postgres-pvc.yml
-│   ├── postgres-service.yml
-│   ├── secret.yml
-│   └── service.yml
+│   ├── base/
+│   │   ├── configmap.yml
+│   │   ├── django-deployment.yml
+│   │   ├── django-service.yml
+│   │   ├── namespace.yml
+│   │   ├── postgres-deployment.yml
+│   │   ├── postgres-pvc.yml
+│   │   ├── postgres-service.yml
+│   │   ├── secret.example.yml
+│   │   └── kustomization.yml
+│   │
+│   └── overlays/
+│       └── local/
+│           └── kustomization.yml
+│
+├── docs/
 ├── src/
 ├── templates/
 ├── requirements.txt
-├── manage.py
 └── README.md
-```
+````
 
 ---
 
@@ -60,6 +72,7 @@ The project is designed as a learning and portfolio project for DevOps and Platf
 ```text
                     +----------------------+
                     |      Kubernetes      |
+                    |   django-stack NS    |
                     +----------+-----------+
                                |
                  +-------------+-------------+
@@ -68,12 +81,9 @@ The project is designed as a learning and portfolio project for DevOps and Platf
       |     Django Pod     |       |   PostgreSQL Pod   |
       +----------+---------+       +----------+---------+
                  |                            |
-                 |                            |
           Django Service              PostgreSQL Service
-                 |                            |
-                 +-------------+--------------+
-                               |
-                    Persistent Volume Claim
+                                              |
+                                   Persistent Volume Claim
 ```
 
 ---
@@ -83,46 +93,138 @@ The project is designed as a learning and portfolio project for DevOps and Platf
 ### Clone the repository
 
 ```bash
-git clone https://github.com/irvaniamirali/django-k8s-platform.git
-cd django-k8s-platform
+git clone https://github.com/irvaniamirali/django-k8s-stack.git
+cd django-k8s-stack
 ```
 
-### Build the Docker image
+---
+
+## Create Kind Cluster
 
 ```bash
-docker build -t django-k8s:v1 -f docker/Dockerfile .
+kind create cluster --config kind-config.yml
 ```
 
-### Create a Kind cluster
+---
+
+## Build Docker Image
 
 ```bash
-kind create cluster --name django-k8s
+docker build -t django-k8s:v3 -f docker/Dockerfile .
 ```
 
-### Load the image into Kind
+---
+
+## Load Image into Kind
 
 ```bash
-kind load docker-image django-k8s:v1 --name django-k8s
+kind load docker-image django-k8s:v3 --name django-k8s-stack
 ```
 
-### Deploy the application
+---
+
+## Deploy Application
+
+This project uses Kustomize for Kubernetes configuration management.
+
+Deploy local environment:
 
 ```bash
-kubectl apply -f k8s/
+kubectl apply -k k8s/overlays/local
+```
+
+---
+
+## Verify Deployment
+
+Check running resources:
+
+```bash
+kubectl get all -n django-stack
+```
+
+Check Pod status:
+
+```bash
+kubectl get pods -n django-stack
 ```
 
 ---
 
 ## Configuration
 
-Application configuration is managed through Kubernetes ConfigMaps and Secrets.
+Application configuration is managed using Kubernetes ConfigMaps and Secrets.
 
-Configuration values include:
+Managed configuration includes:
 
-* Django Secret Key
-* Debug mode
-* Allowed Hosts
+* Django debug settings
+* Allowed hosts
 * PostgreSQL connection settings
+* Database credentials
+* Django secret key
+
+Sensitive values are not stored directly in Git.
+
+A template file is provided:
+
+```text
+secret.example.yml
+```
+
+---
+
+## Kubernetes Practices Implemented
+
+### Health Checks
+
+The Django application uses:
+
+* Readiness Probe
+* Liveness Probe
+
+These checks help Kubernetes determine:
+
+* When the application can receive traffic
+* Whether the container needs to be restarted
+
+---
+
+### Resource Management
+
+Containers define:
+
+* CPU requests
+* Memory requests
+* CPU limits
+* Memory limits
+
+This allows Kubernetes to schedule workloads more reliably.
+
+---
+
+### Kustomize
+
+The Kubernetes configuration is organized using Kustomize:
+
+```text
+k8s/
+├── base/
+└── overlays/
+    └── local/
+```
+
+The base directory contains shared resources, while overlays allow environment-specific customization.
+
+---
+
+## Documentation
+
+Project documentation is organized by milestones:
+
+* [Local Cluster Setup](docs/01-local-cluster-setup.md)
+* [Django and PostgreSQL Deployment](docs/02-django-postgres-deployment.md)
+* [Health Checks](docs/03-health-checks.md)
+* [Kubernetes Refactoring](docs/04-kubernetes-refactoring.md)
 
 ---
 
@@ -132,8 +234,9 @@ This repository was created to practice and demonstrate:
 
 * Docker image creation
 * Kubernetes resource management
-* Application configuration with ConfigMaps and Secrets
+* Configuration management
 * Stateful application deployment
+* Kubernetes networking
 * Infrastructure as Code principles
 * Production-oriented deployment practices
 
@@ -144,7 +247,7 @@ This repository was created to practice and demonstrate:
 Planned improvements include:
 
 * Ingress Controller
-* GitHub Actions CI
+* GitHub Actions CI/CD
 * Helm Chart
 * Horizontal Pod Autoscaler (HPA)
 * Prometheus & Grafana
@@ -157,4 +260,3 @@ Planned improvements include:
 ## License
 
 This project is licensed under the MIT License.
-

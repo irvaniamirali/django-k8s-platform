@@ -3,6 +3,8 @@ kind: PersistentVolumeClaim
 
 metadata:
   name: postgres-pvc
+  namespace: django-stack
+
 
 spec:
   accessModes:
