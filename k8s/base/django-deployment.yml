@@ -33,6 +33,64 @@ spec:
         app.kubernetes.io/managed-by: kubectl
 
     spec:
+      initContainers:
+      - name: wait-for-postgres
+        image: postgres:17-alpine
+        imagePullPolicy: IfNotPresent
+
+        command:
+          - sh
+          - -c
+          - |
+            until pg_isready \
+              -h "$POSTGRES_HOST" \
+              -p "$POSTGRES_PORT" \
+              -U "$POSTGRES_USER"
+            do
+              echo "Waiting for PostgreSQL..."
+              sleep 2
+            done
+
+        envFrom:
+          - configMapRef:
+              name: django-config
+
+          - secretRef:
+              name: django-secret
+
+      - name: migrate
+        image: django-k8s:v3
+        imagePullPolicy: Never
+
+        command:
+          - python
+          - manage.py
+          - migrate
+
+        envFrom:
+          - configMapRef:
+              name: django-config
+
+          - secretRef:
+              name: django-secret
+
+      - name: collectstatic
+        image: django-k8s:v3
+        imagePullPolicy: Never
+
+        command:
+          - python
+          - manage.py
+          - collectstatic
+          - --noinput
+
+        envFrom:
+          - configMapRef:
+              name: django-config
+
+          - secretRef:
+              name: django-secret
+
       containers:
         - name: django
           image: django-k8s:v3
