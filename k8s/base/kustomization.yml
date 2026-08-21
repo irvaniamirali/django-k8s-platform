@@ -11,3 +11,4 @@ resources:
   - postgres-deployment.yml
   - postgres-service.yml
   - postgres-pvc.yml
+  - ingress.yml
