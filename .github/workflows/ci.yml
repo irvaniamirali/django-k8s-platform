@@ -16,53 +16,53 @@ permissions:
 
 jobs:
   test:
-  name: Run Django tests
-  runs-on: ubuntu-latest
+    name: Run Django tests
+    runs-on: ubuntu-latest
 
-  services:
-    postgres:
-      image: postgres:17-alpine
+    services:
+      postgres:
+        image: postgres:17-alpine
 
-      env:
-        POSTGRES_DB: django
-        POSTGRES_USER: django
-        POSTGRES_PASSWORD: postgres-password
+        env:
+          POSTGRES_DB: django
+          POSTGRES_USER: django
+          POSTGRES_PASSWORD: postgres-password
 
-      ports:
-        - 5432:5432
+        ports:
+          - 5432:5432
 
-      options: >-
-        --health-cmd="pg_isready -U django -d django"
-        --health-interval=10s
-        --health-timeout=5s
-        --health-retries=5
+        options: >-
+          --health-cmd="pg_isready -U django -d django"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
 
-  env:
-    POSTGRES_DB: django
-    POSTGRES_USER: django
-    POSTGRES_PASSWORD: postgres-password
-    POSTGRES_HOST: localhost
-    POSTGRES_PORT: 5432
+    env:
+      POSTGRES_DB: django
+      POSTGRES_USER: django
+      POSTGRES_PASSWORD: postgres-password
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
 
-  steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: Set up Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: "3.12"
-        cache: pip
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
 
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
-    - name: Django system checks
-      run: |
-        python manage.py check
+      - name: Django system checks
+        run: |
+          python manage.py check
 
-    - name: Run tests
-      run: |
-        python manage.py test
+      - name: Run tests
+        run: |
+          python manage.py test
