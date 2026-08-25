@@ -4,6 +4,7 @@ kind: Kustomization
 
 resources:
   - namespace.yml
+  - network-policy.yml
   - configmap.yml
   - secret.yml
   - django-deployment.yml

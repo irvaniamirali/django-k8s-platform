@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+
+metadata:
+  name: postgres-only-from-django
+  namespace: django-stack
+
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: postgres
+
+  policyTypes:
+    - Ingress
+
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: django
+
+      ports:
+        - protocol: TCP
+          port: 5432
