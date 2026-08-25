@@ -9,6 +9,7 @@ resources:
   - secret.yml
   - django-deployment.yml
   - django-service.yml
+  - hpa.yml
   - postgres-deployment.yml
   - postgres-service.yml
   - postgres-pvc.yml
